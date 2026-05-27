@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/filter.css">
+<link rel="stylesheet" href="css/nouislider.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/tailDT.js"></script>
+<script src="js/nouislider.min.js"></script>
+<script src="js/wNumb.js"></script>
+        <script src="data/ASAPArea_1.js"></script>
+        <script src="data/ByHour_2.js"></script>
+        <script src="data/ByYear_3.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[43.60988341273003,-79.44027032931437],[43.66360469050775,-79.33809100688414]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_GoogleRoad_0');
+        map.getPane('pane_GoogleRoad_0').style.zIndex = 400;
+        var layer_GoogleRoad_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            pane: 'pane_GoogleRoad_0',
+            opacity: 1.0,
+            attribution: '<a href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 20
+        });
+        layer_GoogleRoad_0;
+        map.addLayer(layer_GoogleRoad_0);
+        function pop_ASAPArea_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ASAPArea_1_0() {
+            return {
+                pane: 'pane_ASAPArea_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.3)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(253,191,111,0.3)',
+                interactive: false,
+            }
+        }
+        map.createPane('pane_ASAPArea_1');
+        map.getPane('pane_ASAPArea_1').style.zIndex = 401;
+        map.getPane('pane_ASAPArea_1').style['mix-blend-mode'] = 'normal';
+        var layer_ASAPArea_1 = new L.geoJson(json_ASAPArea_1, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_ASAPArea_1',
+            layerName: 'layer_ASAPArea_1',
+            pane: 'pane_ASAPArea_1',
+            onEachFeature: pop_ASAPArea_1,
+            style: style_ASAPArea_1_0,
+        });
+        bounds_group.addLayer(layer_ASAPArea_1);
+        map.addLayer(layer_ASAPArea_1);
+        function pop_ByHour_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['RecID'] !== null ? autolinker.link(String(feature.properties['RecID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Lat'] !== null ? autolinker.link(String(feature.properties['Lat']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Lon'] !== null ? autolinker.link(String(feature.properties['Lon']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['month'] !== null ? autolinker.link(String(feature.properties['month']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Hour'] !== null ? autolinker.link(String(feature.properties['Hour']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ASAP'] !== null ? autolinker.link(String(feature.properties['ASAP']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Year'] !== null ? autolinker.link(String(feature.properties['Year']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ByHour_2_0(feature) {
+            switch(String(feature.properties['Hour'])) {
+                case '0000-0100':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(213,213,62,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '0100-0200':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(104,228,129,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '0200-0300':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(95,75,221,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '0300-0400':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(90,206,142,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '0400-0500':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(202,70,18,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '0500-0600':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(27,237,20,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '0600-0700':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(73,212,17,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '0700-0800':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(133,144,226,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '0800-0900':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(123,179,220,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '0900-1000':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(233,129,224,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1000-1100':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(126,65,232,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1100-1200':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(58,196,224,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1200-1300':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(230,42,167,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1300-1400':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(108,211,180,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1400-1500':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(218,136,49,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1500-1600':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(192,116,205,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1600-1700':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(132,217,211,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1700-1800':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(175,99,223,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1800-1900':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(172,226,115,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '1900-2000':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(211,77,104,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '2000-2100':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(217,197,131,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '2100-2200':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(205,234,110,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '2200-2300':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(221,32,23,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '2300-0000':
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(16,83,209,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_ByHour_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(232,24,114,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_ByHour_2');
+        map.getPane('pane_ByHour_2').style.zIndex = 402;
+        map.getPane('pane_ByHour_2').style['mix-blend-mode'] = 'normal';
+        var layer_ByHour_2 = new L.geoJson(json_ByHour_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ByHour_2',
+            layerName: 'layer_ByHour_2',
+            pane: 'pane_ByHour_2',
+            onEachFeature: pop_ByHour_2,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_ByHour_2_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_ByHour_2);
+        map.addLayer(layer_ByHour_2);
+        function pop_ByYear_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['RecID'] !== null ? autolinker.link(String(feature.properties['RecID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Lat'] !== null ? autolinker.link(String(feature.properties['Lat']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Lon'] !== null ? autolinker.link(String(feature.properties['Lon']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['month'] !== null ? autolinker.link(String(feature.properties['month']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Hour'] !== null ? autolinker.link(String(feature.properties['Hour']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ASAP'] !== null ? autolinker.link(String(feature.properties['ASAP']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Year'] !== null ? autolinker.link(String(feature.properties['Year']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ByYear_3_0(feature) {
+            switch(String(feature.properties['Year'])) {
+                case '2021':
+                    return {
+                pane: 'pane_ByYear_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(173,239,108,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '2022':
+                    return {
+                pane: 'pane_ByYear_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(233,116,175,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '2023':
+                    return {
+                pane: 'pane_ByYear_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(92,158,229,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '2024':
+                    return {
+                pane: 'pane_ByYear_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(149,91,208,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '2025':
+                    return {
+                pane: 'pane_ByYear_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(86,212,151,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_ByYear_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(200,109,17,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_ByYear_3');
+        map.getPane('pane_ByYear_3').style.zIndex = 403;
+        map.getPane('pane_ByYear_3').style['mix-blend-mode'] = 'normal';
+        var layer_ByYear_3 = new L.geoJson(json_ByYear_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ByYear_3',
+            layerName: 'layer_ByYear_3',
+            pane: 'pane_ByYear_3',
+            onEachFeature: pop_ByYear_3,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_ByYear_3_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_ByYear_3);
+        map.addLayer(layer_ByYear_3);
+        var overlaysTree = [
+            {label: 'By Year<br /><table><tr><td style="text-align: center;"><img src="legend/ByYear_3_20210.png" /></td><td>2021</td></tr><tr><td style="text-align: center;"><img src="legend/ByYear_3_20221.png" /></td><td>2022</td></tr><tr><td style="text-align: center;"><img src="legend/ByYear_3_20232.png" /></td><td>2023</td></tr><tr><td style="text-align: center;"><img src="legend/ByYear_3_20243.png" /></td><td>2024</td></tr><tr><td style="text-align: center;"><img src="legend/ByYear_3_20254.png" /></td><td>2025</td></tr><tr><td style="text-align: center;"><img src="legend/ByYear_3_5.png" /></td><td></td></tr></table>', layer: layer_ByYear_3},
+            {label: 'By Hour<br /><table><tr><td style="text-align: center;"><img src="legend/ByHour_2_000001000.png" /></td><td>0000-0100</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_010002001.png" /></td><td>0100-0200</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_020003002.png" /></td><td>0200-0300</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_030004003.png" /></td><td>0300-0400</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_040005004.png" /></td><td>0400-0500</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_050006005.png" /></td><td>0500-0600</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_060007006.png" /></td><td>0600-0700</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_070008007.png" /></td><td>0700-0800</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_080009008.png" /></td><td>0800-0900</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_090010009.png" /></td><td>0900-1000</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1000110010.png" /></td><td>1000-1100</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1100120011.png" /></td><td>1100-1200</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1200130012.png" /></td><td>1200-1300</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1300140013.png" /></td><td>1300-1400</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1400150014.png" /></td><td>1400-1500</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1500160015.png" /></td><td>1500-1600</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1600170016.png" /></td><td>1600-1700</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1700180017.png" /></td><td>1700-1800</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1800190018.png" /></td><td>1800-1900</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_1900200019.png" /></td><td>1900-2000</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_2000210020.png" /></td><td>2000-2100</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_2100220021.png" /></td><td>2100-2200</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_2200230022.png" /></td><td>2200-2300</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_2300000023.png" /></td><td>2300-0000</td></tr><tr><td style="text-align: center;"><img src="legend/ByHour_2_24.png" /></td><td></td></tr></table>', layer: layer_ByHour_2},
+            {label: '<img src="legend/ASAPArea_1.png" /> ASAP Area', layer: layer_ASAPArea_1},
+            {label: "Google Road", layer: layer_GoogleRoad_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        var mapDiv = document.getElementById('map');
+        var row = document.createElement('div');
+        row.className="row";
+        row.id="all";
+        row.style.height = "100%";
+        var col1 = document.createElement('div');
+        col1.className="col9";
+        col1.id = "mapWindow";
+        col1.style.height = "99%";
+        col1.style.width = "80%";
+        col1.style.display = "inline-block";
+        var col2 = document.createElement('div');
+        col2.className="col3";
+        col2.id = "menu";
+        col2.style.display = "inline-block";
+        mapDiv.parentNode.insertBefore(row, mapDiv);
+        document.getElementById("all").appendChild(col1);
+        document.getElementById("all").appendChild(col2);
+        col1.appendChild(mapDiv)
+        var Filters = {"Year": "str","Hour": "str"};
+        function filterFunc() {
+          map.eachLayer(function(lyr){
+          if ("options" in lyr && "dataVar" in lyr["options"]){
+            features = this[lyr["options"]["dataVar"]].features.slice(0);
+            try{
+              for (key in Filters){
+                keyS = key.replace(/[^a-zA-Z0-9_]/g, "")
+                if (Filters[key] == "str" || Filters[key] == "bool"){
+                  var selection = [];
+                  var options = document.getElementById("sel_" + keyS).options
+                  for (var i=0; i < options.length; i++) {
+                    if (options[i].selected) selection.push(options[i].value);
+                  }
+                    try{
+                      if (key in features[0].properties){
+                        for (i = features.length - 1;
+                          i >= 0; --i){
+                          if (selection.indexOf(
+                          features[i].properties[key])<0
+                          && selection.length>0) {
+                          features.splice(i,1);
+                          }
+                        }
+                      }
+                    } catch(err){
+                  }
+                }
+                if (Filters[key] == "int"){
+                  sliderVals =  document.getElementById(
+                    "div_" + keyS).noUiSlider.get();
+                  try{
+                    if (key in features[0].properties){
+                    for (i = features.length - 1; i >= 0; --i){
+                      if (parseInt(features[i].properties[key])
+                          < sliderVals[0]
+                          || parseInt(features[i].properties[key])
+                          > sliderVals[1]){
+                            features.splice(i,1);
+                          }
+                        }
+                      }
+                    } catch(err){
+                    }
+                  }
+                if (Filters[key] == "real"){
+                  sliderVals =  document.getElementById(
+                    "div_" + keyS).noUiSlider.get();
+                  try{
+                    if (key in features[0].properties){
+                    for (i = features.length - 1; i >= 0; --i){
+                      if (features[i].properties[key]
+                          < sliderVals[0]
+                          || features[i].properties[key]
+                          > sliderVals[1]){
+                            features.splice(i,1);
+                          }
+                        }
+                      }
+                    } catch(err){
+                    }
+                  }
+                if (Filters[key] == "date"
+                  || Filters[key] == "datetime"
+                  || Filters[key] == "time"){
+                  try{
+                    if (key in features[0].properties){
+                      HTMLkey = key.replace(/[&\/\\#,+()$~%.'":*?<>{} ]/g, '');
+                      startdate = document.getElementById("dat_" +
+                        HTMLkey + "_date1").value.replace(" ", "T");
+                      enddate = document.getElementById("dat_" +
+                        HTMLkey + "_date2").value.replace(" ", "T");
+                      for (i = features.length - 1; i >= 0; --i){
+                        if (features[i].properties[key] < startdate
+                          || features[i].properties[key] > enddate){
+                          features.splice(i,1);
+                        }
+                      }
+                    }
+                  } catch(err){
+                  }
+                }
+              }
+            } catch(err){
+            }
+          this[lyr["options"]["layerName"]].clearLayers();
+          this[lyr["options"]["layerName"]].addData(features);
+          }
+          })
+        }
+            document.getElementById("menu").appendChild(
+                document.createElement("div"));
+            var div_Year = document.createElement('div');
+            div_Year.id = "div_Year";
+            div_Year.className= "filterselect";
+            document.getElementById("menu").appendChild(div_Year);
+            sel_Year = document.createElement('select');
+            sel_Year.multiple = true;
+            sel_Year.size = 5;
+            sel_Year.id = "sel_Year";
+            var Year_options_str = "<option value='' unselected></option>";
+            sel_Year.onchange = function(){filterFunc()};
+            Year_options_str  += '<option value="2021">2021</option>';
+            Year_options_str  += '<option value="2022">2022</option>';
+            Year_options_str  += '<option value="2023">2023</option>';
+            Year_options_str  += '<option value="2024">2024</option>';
+            Year_options_str  += '<option value="2025">2025</option>';
+            sel_Year.innerHTML = Year_options_str;
+            div_Year.appendChild(sel_Year);
+            var lab_Year = document.createElement('div');
+            lab_Year.innerHTML = 'Year';
+            lab_Year.className = 'filterlabel';
+            div_Year.appendChild(lab_Year);
+            var reset_Year = document.createElement('div');
+            reset_Year.innerHTML = 'clear filter';
+            reset_Year.className = 'filterlabel';
+            reset_Year.onclick = function() {
+                var options = document.getElementById("sel_Year").options;
+                for (var i=0; i < options.length; i++) {
+                    options[i].selected = false;
+                }
+                filterFunc();
+            };
+            div_Year.appendChild(reset_Year);
+            document.getElementById("menu").appendChild(
+                document.createElement("div"));
+            var div_Hour = document.createElement('div');
+            div_Hour.id = "div_Hour";
+            div_Hour.className= "filterselect";
+            document.getElementById("menu").appendChild(div_Hour);
+            sel_Hour = document.createElement('select');
+            sel_Hour.multiple = true;
+            sel_Hour.size = 10;
+            sel_Hour.id = "sel_Hour";
+            var Hour_options_str = "<option value='' unselected></option>";
+            sel_Hour.onchange = function(){filterFunc()};
+            Hour_options_str  += '<option value="0000-0100">0000-0100</option>';
+            Hour_options_str  += '<option value="0100-0200">0100-0200</option>';
+            Hour_options_str  += '<option value="0200-0300">0200-0300</option>';
+            Hour_options_str  += '<option value="0300-0400">0300-0400</option>';
+            Hour_options_str  += '<option value="0400-0500">0400-0500</option>';
+            Hour_options_str  += '<option value="0500-0600">0500-0600</option>';
+            Hour_options_str  += '<option value="0600-0700">0600-0700</option>';
+            Hour_options_str  += '<option value="0700-0800">0700-0800</option>';
+            Hour_options_str  += '<option value="0800-0900">0800-0900</option>';
+            Hour_options_str  += '<option value="0900-1000">0900-1000</option>';
+            Hour_options_str  += '<option value="1000-1100">1000-1100</option>';
+            Hour_options_str  += '<option value="1100-1200">1100-1200</option>';
+            Hour_options_str  += '<option value="1200-1300">1200-1300</option>';
+            Hour_options_str  += '<option value="1300-1400">1300-1400</option>';
+            Hour_options_str  += '<option value="1400-1500">1400-1500</option>';
+            Hour_options_str  += '<option value="1500-1600">1500-1600</option>';
+            Hour_options_str  += '<option value="1600-1700">1600-1700</option>';
+            Hour_options_str  += '<option value="1700-1800">1700-1800</option>';
+            Hour_options_str  += '<option value="1800-1900">1800-1900</option>';
+            Hour_options_str  += '<option value="1900-2000">1900-2000</option>';
+            Hour_options_str  += '<option value="2000-2100">2000-2100</option>';
+            Hour_options_str  += '<option value="2100-2200">2100-2200</option>';
+            Hour_options_str  += '<option value="2200-2300">2200-2300</option>';
+            Hour_options_str  += '<option value="2300-0000">2300-0000</option>';
+            sel_Hour.innerHTML = Hour_options_str;
+            div_Hour.appendChild(sel_Hour);
+            var lab_Hour = document.createElement('div');
+            lab_Hour.innerHTML = 'Hour';
+            lab_Hour.className = 'filterlabel';
+            div_Hour.appendChild(lab_Hour);
+            var reset_Hour = document.createElement('div');
+            reset_Hour.innerHTML = 'clear filter';
+            reset_Hour.className = 'filterlabel';
+            reset_Hour.onclick = function() {
+                var options = document.getElementById("sel_Hour").options;
+                for (var i=0; i < options.length; i++) {
+                    options[i].selected = false;
+                }
+                filterFunc();
+            };
+            div_Hour.appendChild(reset_Hour);
+        </script>        
+    </body>
+</html>
